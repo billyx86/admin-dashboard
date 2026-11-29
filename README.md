@@ -60,5 +60,13 @@ theme tokens are defined for both light (`:root`) and dark
 (`[data-theme="dark"]`), that the theme toggle carries accessible
 `aria-label`/`aria-pressed` attributes, and that `data.json` exists and is
 valid JSON with non-empty `projects`/`announcements`/`trending` arrays.
-GitHub Actions runs the same check on every push to `main` and on every
-PR (see `.github/workflows/ci.yml`).
+`npm run test:unit` runs a **zero-dependency behavioural suite**
+(`tests/behaviour.test.mjs`, `node:test` + `node:vm`) that executes the real
+`data.js` and `theme.js` against a fake DOM: HTML escaping (XSS), all three
+renderers, the Syncing → Live → Offline pill state machine, the snapshot
+preserved on every failure path, the fetch-abort timeout, theme
+persistence/OS fallback, the toggle's `aria-pressed` state, and behaviour when
+`localStorage` throws.
+
+GitHub Actions runs both suites on every push to `main` and on every PR (see
+`.github/workflows/ci.yml`).
