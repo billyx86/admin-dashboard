@@ -16,3 +16,5 @@ jobs:
           node-version: 22
       - name: Run validator
         run: npm test
+      - name: Behavioural tests
+        run: npm run test:unit
