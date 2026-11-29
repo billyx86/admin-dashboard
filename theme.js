@@ -10,12 +10,30 @@
 const STORAGE_KEY = 'dashboard-theme';
 const THEMES = ['light', 'dark'];
 
+// Storage access is guarded (#12): blocked storage (private mode, cookies off,
+// quota, partitioned iframes) throws on the access itself, not just on write.
+function readStorage(key) {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function writeStorage(key, value) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // Ignore quota / security / disabled-storage errors.
+  }
+}
+
 function systemPrefersDark() {
   return window.matchMedia?.('(prefers-color-scheme: dark)').matches === true;
 }
 
 function currentTheme() {
-  const saved = localStorage.getItem(STORAGE_KEY);
+  const saved = readStorage(STORAGE_KEY);
   if (THEMES.includes(saved)) return saved;
   return systemPrefersDark() ? 'dark' : 'light';
 }
@@ -43,14 +61,14 @@ function initThemeToggle() {
 
   btn.addEventListener('click', () => {
     const next = currentTheme() === 'dark' ? 'light' : 'dark';
-    localStorage.setItem(STORAGE_KEY, next);
+    writeStorage(STORAGE_KEY, next);
     applyTheme(next);
   });
 
   // Keep in sync with OS preference changes until the user picks manually.
   window.matchMedia?.('(prefers-color-scheme: dark)')
     .addEventListener?.('change', (e) => {
-      if (!localStorage.getItem(STORAGE_KEY)) applyTheme(e.matches ? 'dark' : 'light');
+      if (!readStorage(STORAGE_KEY)) applyTheme(e.matches ? 'dark' : 'light');
     });
 }
 
