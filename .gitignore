@@ -12,3 +12,7 @@ Thumbs.db
 # Editor
 .vscode/
 .idea/
+
+# Playwright artifacts
+playwright-report/
+test-results/
