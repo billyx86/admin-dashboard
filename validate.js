@@ -35,6 +35,7 @@ if (!/<meta[^>]*\bcharset\s*=/i.test(html)) fail('missing <meta charset>');
 if (!/<meta[^>]*name\s*=\s*["']viewport["'][^>]*>/i.test(html)) fail('missing viewport meta tag');
 const title = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
 if (!title || !title[1].trim()) fail('missing or empty <title>');
+if (!/<link[^>]*\brel\s*=\s*["'](?:shortcut\s+)?icon["'][^>]*>/i.test(html)) fail('missing favicon <link rel="icon"> tag');
 
 // --- 2. Landmarks -----------------------------------------------------
 const count = (re) => (html.match(re) || []).length;

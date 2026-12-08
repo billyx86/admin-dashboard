@@ -54,10 +54,10 @@ The header's moon/sun button toggles light/dark. The choice is remembered in
 ## Tests & CI
 
 `npm test` (or `node validate.js`) runs a zero-dependency checker that
-verifies the document head, landmarks, alt text, input labels, that all
-local asset references exist, that no images are hotlinked remotely, that the
-theme tokens are defined for both light (`:root`) and dark
-(`[data-theme="dark"]`), that the theme toggle carries accessible
+verifies the document head (including the favicon link), landmarks, alt text,
+input labels, that all local asset references exist, that no images are
+hotlinked remotely, that the theme tokens are defined for both light (`:root`)
+and dark (`[data-theme="dark"]`), that the theme toggle carries accessible
 `aria-label`/`aria-pressed` attributes, and that `data.json` exists and is
 valid JSON with non-empty `projects`/`announcements`/`trending` arrays.
 `npm run test:unit` runs a **zero-dependency behavioural suite**
@@ -68,5 +68,16 @@ preserved on every failure path, the fetch-abort timeout, theme
 persistence/OS fallback, the toggle's `aria-pressed` state, and behaviour when
 `localStorage` throws.
 
-GitHub Actions runs both suites on every push to `main` and on every PR (see
+`npm run test:visual` runs a Playwright visual-regression check
+(`tests/visual/dashboard.spec.mjs`) that serves the static folder, renders the
+dashboard in Chromium at a fixed `1280×800` viewport, and compares it against
+the committed baseline (`tests/visual/dashboard-light.png`). After an
+intentional visual change, run `npm run update-baseline` to regenerate the
+committed baseline. Note that screenshot baselines are host-sensitive
+(Chromium and font rendering vary slightly across OSes), so a purely cosmetic
+CI diff may warrant regenerating with `npm run update-baseline` once you have
+confirmed the visual change is intentional.
+
+GitHub Actions runs the visual-regression job alongside the validator and
+behavioural suites on every push to `main` and on every PR (see
 `.github/workflows/ci.yml`).
