@@ -58,25 +58,32 @@ verifies the document head (including the favicon link), landmarks, alt text,
 input labels, that all local asset references exist, that no images are
 hotlinked remotely, that the theme tokens are defined for both light (`:root`)
 and dark (`[data-theme="dark"]`), that the theme toggle carries accessible
-`aria-label`/`aria-pressed` attributes, and that `data.json` exists and is
-valid JSON with non-empty `projects`/`announcements`/`trending` arrays.
-`npm run test:unit` runs a **zero-dependency behavioural suite**
-(`tests/behaviour.test.mjs`, `node:test` + `node:vm`) that executes the real
-`data.js` and `theme.js` against a fake DOM: HTML escaping (XSS), all three
-renderers, the Syncing → Live → Offline pill state machine, the snapshot
-preserved on every failure path, the fetch-abort timeout, theme
-persistence/OS fallback, the toggle's `aria-pressed` state, and behaviour when
-`localStorage` throws.
+`aria-label`/`aria-pressed` attributes, and that `data.json` conforms to its
+expected schema (non-empty `projects`, `announcements`, and `trending` arrays
+of plain objects with required non-empty strings, local non-hotlinked avatar
+files that exist on disk, and matching `#projects-list`,
+`#announcements-container`, and `#trending-container` containers in
+`index.html`).
+`npm run test:unit` runs the **zero-dependency unit & behavioural suites**
+(`tests/behaviour.test.mjs` and `tests/validate-data.test.mjs`, `node:test` +
+`node:vm`) that exercise `validateDataJson` against valid and malformed
+`data.json` inputs and execute the real `data.js` and `theme.js` against a
+fake DOM: HTML escaping (XSS), all three renderers, the Syncing → Live →
+Offline pill state machine, the snapshot preserved on every failure path, the
+fetch-abort timeout, theme persistence/OS fallback, the toggle's
+`aria-pressed` state, and behaviour when `localStorage` throws.
 
 `npm run test:visual` runs a Playwright visual-regression check
 (`tests/visual/dashboard.spec.mjs`) that serves the static folder, renders the
-dashboard in Chromium at a fixed `1280×800` viewport, and compares it against
-the committed baseline (`tests/visual/dashboard-light.png`). After an
-intentional visual change, run `npm run update-baseline` to regenerate the
-committed baseline. Note that screenshot baselines are host-sensitive
-(Chromium and font rendering vary slightly across OSes), so a purely cosmetic
-CI diff may warrant regenerating with `npm run update-baseline` once you have
-confirmed the visual change is intentional.
+dashboard in Chromium at a fixed `1280×800` viewport in both light and dark
+themes, and compares them against the committed baselines
+(`tests/visual/dashboard-light.png` and `tests/visual/dashboard-dark.png`).
+After an intentional visual change, run `npm run update-baseline` (or
+`npx playwright test --update-snapshots`) to regenerate the committed
+baselines. Note that screenshot baselines are host-sensitive (Chromium and
+font rendering vary slightly across OSes), so a purely cosmetic CI diff may
+warrant regenerating with `npm run update-baseline` once you have confirmed
+the visual change is intentional.
 
 GitHub Actions runs the visual-regression job alongside the validator and
 behavioural suites on every push to `main` and on every PR (see
